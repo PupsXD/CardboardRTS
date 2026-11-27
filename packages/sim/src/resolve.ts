@@ -1,7 +1,7 @@
 import { maxOverlap, separate } from "./collide.ts";
 import type { Walls } from "./collide.ts";
 import type { Body } from "./collide.ts";
-import { advance, clamp, dist2, inMap, terrainSpeed } from "./geom.ts";
+import { advance, blockingTerrain, clamp, dist2, inMap, unitFootprintBlocked, unitTerrainSpeed } from "./geom.ts";
 import { MAX_PATH_POINTS, Terrain, TERRAIN_CELL } from "./types.ts";
 import type {
   Ev,
@@ -14,6 +14,7 @@ import type {
   ResolveStats,
   State,
   Unit,
+  UnitDomain,
   UnitId,
 } from "./types.ts";
 
@@ -56,12 +57,26 @@ export function resolveTurn(state: State, allOrders: PlayerOrders[], opts: Resol
   const rejected: Reject[] = [];
   const stats: ResolveStats = { hits: 0, overkill: 0, blocked: 0, maxOverlap: 0 };
 
-  const walls: Walls = {
+  const landWalls: Walls = {
     cell: TERRAIN_CELL,
     tw: state.tw,
     th: state.th,
-    blocked: (cx, cy) => state.terrain[cy * state.tw + cx] === Terrain.Blocked,
+    blocked: (cx, cy) => blockingTerrain(state.terrain[cy * state.tw + cx]),
   };
+  const navalWalls: Walls = {
+    cell: TERRAIN_CELL,
+    tw: state.tw,
+    th: state.th,
+    blocked: (cx, cy) => state.terrain[cy * state.tw + cx] !== Terrain.Water,
+  };
+  const airWalls: Walls = {
+    cell: TERRAIN_CELL,
+    tw: state.tw,
+    th: state.th,
+    blocked: () => false,
+  };
+  const wallsFor = (domain: UnitDomain): Walls =>
+    domain === "naval" ? navalWalls : domain === "air" ? airWalls : landWalls;
 
   // ---- Валидация и учёт AP ----------------------------------------------------------------
   const apLeft = new Map<number, number>(state.players.map((p) => [p.id, p.ap]));
@@ -210,9 +225,10 @@ export function resolveTurn(state: State, allOrders: PlayerOrders[], opts: Resol
     for (const m of movers) {
       const u = m.u;
       if (m.stopped || m.wi >= m.wps.length || !units.has(u.id)) continue;
-      const budget = Math.floor((m.speed * terrainSpeed(state, u.x, u.y)) / 100);
+      const domain = u.domain ?? "land";
+      const budget = Math.floor((m.speed * unitTerrainSpeed(state, u.x, u.y, domain)) / 100);
       const [nx, ny, nwi] = advance(u.x, u.y, m.wps, m.wi, budget);
-      if (terrainSpeed(state, nx, ny) === 0) {
+      if (unitTerrainSpeed(state, nx, ny, domain) === 0 || unitFootprintBlocked(state, nx, ny, u.radius, domain)) {
         m.stopped = true;
         stopped.push({ t: "blocked", tick, unit: u.id, at: [u.x, u.y], reason: "terrain" });
         stats.blocked++;
@@ -231,23 +247,32 @@ export function resolveTurn(state: State, allOrders: PlayerOrders[], opts: Resol
     events.push(...stopped);
 
     if (moved.size > 0) {
-      const bodies: Body[] = [];
-      for (const u of units.values()) bodies.push({ id: u.id, x: u.x, y: u.y, r: u.radius, mover: moved.has(u.id) });
-      const before = bodies.map((b) => [b.x, b.y] as const);
-      separate(bodies, SEPARATION_PASSES, walls, staticYield);
-      bodies.forEach((b, k) => {
-        if (!b.mover && b.x === before[k]![0] && b.y === before[k]![1]) return;
-        const u = units.get(b.id)!;
-        const nx = clamp(b.x, u.radius, state.w - u.radius);
-        const ny = clamp(b.y, u.radius, state.h - u.radius);
-        if (terrainSpeed(state, nx, ny) === 0) {
-          u.x = before[k]![0]; // аварийный случай: центр вытолкнуло в стену — остаёмся на месте до расталкивания
-          u.y = before[k]![1];
-        } else {
-          u.x = nx;
-          u.y = ny;
+      for (const domain of ["land", "naval", "air"] as const) {
+        const bodies: Body[] = [];
+        let hasMover = false;
+        for (const u of units.values()) {
+          if ((u.domain ?? "land") !== domain) continue;
+          const isMover = moved.has(u.id);
+          if (isMover) hasMover = true;
+          bodies.push({ id: u.id, x: u.x, y: u.y, r: u.radius, mover: isMover });
         }
-      });
+        if (!hasMover) continue;
+        const before = bodies.map((b) => [b.x, b.y] as const);
+        separate(bodies, SEPARATION_PASSES, wallsFor(domain), staticYield);
+        bodies.forEach((b, k) => {
+          if (!b.mover && b.x === before[k]![0] && b.y === before[k]![1]) return;
+          const u = units.get(b.id)!;
+          const nx = clamp(b.x, u.radius, state.w - u.radius);
+          const ny = clamp(b.y, u.radius, state.h - u.radius);
+          if (unitTerrainSpeed(state, nx, ny, domain) === 0 || unitFootprintBlocked(state, nx, ny, u.radius, domain)) {
+            u.x = before[k]![0]; // аварийный случай: центр вытолкнуло в стену — остаёмся на месте до расталкивания
+            u.y = before[k]![1];
+          } else {
+            u.x = nx;
+            u.y = ny;
+          }
+        });
+      }
     }
 
     for (const id of [...units.keys()].sort((a, b) => a - b)) {
@@ -306,9 +331,10 @@ export function previewMove(state: State, group: readonly Unit[], path: readonly
     let wi = 0;
     const trace: Point[] = [[x, y]];
     for (let t = 0; t < state.ticks; t++) {
-      const budget = Math.floor((speed * terrainSpeed(state, x, y)) / 100);
+      const domain = u.domain ?? "land";
+      const budget = Math.floor((speed * unitTerrainSpeed(state, x, y, domain)) / 100);
       const [nx, ny, nwi] = advance(x, y, wps, wi, budget);
-      if (terrainSpeed(state, nx, ny) === 0) break;
+      if (unitTerrainSpeed(state, nx, ny, domain) === 0 || unitFootprintBlocked(state, nx, ny, u.radius, domain)) break;
       x = nx;
       y = ny;
       wi = nwi;

@@ -1,0 +1,35 @@
+/** Единый набор линейных SVG-иконок для штабного HUD (единый штрих 1.65px, 16×16). */
+const svg = (body: string, cls = "hud-ico"): string =>
+  `<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+export const ICO = {
+  materials: svg(`<rect x="2" y="8" width="5.5" height="5" rx="1"/><rect x="8.5" y="8" width="5.5" height="5" rx="1"/><rect x="5" y="3" width="6" height="5" rx="1"/>`),
+  fuel: svg(`<path d="M8 2.2C8 2.2 3.5 7.2 3.5 10.2a4.5 4.5 0 0 0 9 0C12.5 7.2 8 2.2 8 2.2Z"/><path d="M6.3 10.8a1.9 1.9 0 0 0 1.7 1.3"/>`),
+  energy: svg(`<path d="M9.2 1.8 3.6 9h4.2L6.8 14.2 12.4 7H8.2l1-5.2Z"/>`),
+  build: svg(`<path d="M2.5 13.5 8 8"/><path d="M9.5 2.5a3 3 0 0 0-3.3 4.5l4.8 4.8a1.4 1.4 0 0 0 2-2L8.2 5a3 3 0 0 0 1.3-2.5Z"/>`),
+  road: svg(`<path d="M4.5 13.5 6.3 2.5"/><path d="M11.5 13.5 9.7 2.5"/><path d="M8 4.2v1.6M8 7.5v1.6M8 10.8v1.6"/>`),
+  haul: svg(`<rect x="1.8" y="4.5" width="7.6" height="6" rx="1"/><path d="M9.4 6.5h2.8l2 2v2H9.4"/><circle cx="4.6" cy="11.8" r="1.4"/><circle cx="11.8" cy="11.8" r="1.4"/>`),
+  units: svg(`<path d="M8 2 13 4.2v3.6c0 3.1-2.1 5.3-5 6.2-2.9-.9-5-3.1-5-6.2V4.2L8 2Z"/>`),
+  research: svg(`<path d="M6 2.5h4"/><path d="M6.8 2.5v3.6L3.3 12a1.3 1.3 0 0 0 1.1 2h7.2a1.3 1.3 0 0 0 1.1-2L9.2 6.1V2.5"/><path d="M5.2 10.5h5.6"/>`),
+  map: svg(`<path d="M2 3.8 6 2.5l4 1.3 4-1.3v9.7l-4 1.3-4-1.3-4 1.3V3.8Z"/><path d="M6 2.5v9.7M10 3.8v9.7"/>`),
+  home: svg(`<path d="M2.5 7.5 8 3l5.5 4.5"/><path d="M4 6.5v6.5h8V6.5"/><path d="M6.8 13V9.5h2.4V13"/>`),
+  tutorial: svg(`<circle cx="8" cy="8" r="6"/><path d="m10.6 5.4-1.4 3.8-3.8 1.4 1.4-3.8 3.8-1.4Z"/>`),
+  settings: svg(`<circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/>`),
+  victoryMilitary: svg(`<path d="M3 13 12.5 3.5"/><path d="M10 3.5h2.5V6"/><path d="M13 13 3.5 3.5"/><path d="M6 3.5H3.5V6"/>`),
+  victoryEconomic: svg(`<circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M9.8 6.4c0-.8-.8-1.2-1.8-1.2s-1.8.4-1.8 1.2c0 1.6 3.6.8 3.6 2.4 0 .8-.8 1.2-1.8 1.2s-1.8-.4-1.8-1.2"/>`),
+  victoryScience: svg(`<path d="M6 2.5h4"/><path d="M6.8 2.5v3.6L3.3 12a1.3 1.3 0 0 0 1.1 2h7.2a1.3 1.3 0 0 0 1.1-2L9.2 6.1V2.5"/>`),
+  victoryPoints: svg(`<path d="m8 2.3 1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 11l-3.4 1.8.7-3.8-2.8-2.7 3.8-.5L8 2.3Z"/>`),
+  alert: svg(`<path d="M8 2.4 14 13H2L8 2.4Z"/><path d="M8 6.4v3.2M8 11.3h.01"/>`),
+  check: svg(`<path d="m3 8.5 3.2 3.2L13 4.8"/>`),
+  close: svg(`<path d="m4 4 8 8M12 4l-8 8"/>`),
+  chevron: svg(`<path d="m4.5 6 3.5 4 3.5-4"/>`),
+  list: svg(`<path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.8" cy="4" r=".7" fill="currentColor"/><circle cx="2.8" cy="8" r=".7" fill="currentColor"/><circle cx="2.8" cy="12" r=".7" fill="currentColor"/>`),
+  log: svg(`<rect x="3" y="2.2" width="10" height="11.6" rx="1.4"/><path d="M5.5 5.6h5M5.5 8.2h5M5.5 10.8h3.2"/>`),
+  help: svg(`<circle cx="8" cy="8" r="6"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6"/><circle cx="8" cy="11.8" r=".6" fill="currentColor"/>`),
+  shield: svg(`<path d="M8 2.2 12.8 4v3.5c0 2.9-2 5-4.8 6.1-2.8-1.1-4.8-3.2-4.8-6.1V4L8 2.2Z"/>`),
+  stop: svg(`<rect x="4" y="4" width="8" height="8" rx="1.2"/>`),
+  undo: svg(`<path d="M4.5 6.5H10a3 3 0 0 1 0 6H7.2"/><path d="M6.8 4 4.2 6.5 6.8 9"/>`),
+  play: svg(`<path d="M5 3.4 12.5 8 5 12.6V3.4Z" fill="currentColor"/>`),
+  roster: svg(`<circle cx="5.5" cy="5.2" r="2"/><path d="M2.2 12.6a3.4 3.4 0 0 1 6.6 0"/><circle cx="11" cy="6" r="1.6"/><path d="M9.5 12.6a2.8 2.8 0 0 1 4.3-1.2"/>`),
+  diplomacy: svg(`<path d="M2.5 9.2 5.4 6.3a2 2 0 0 1 2.8 0l.6.6a1.8 1.8 0 0 0 2.5 0l2.2-2.2"/><path d="M13.5 9.2 10.6 12a2 2 0 0 1-2.8 0L4.5 8.8"/><path d="M2.5 6.2V10M13.5 5.2V10"/>`),
+} as const;

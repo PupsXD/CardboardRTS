@@ -131,17 +131,8 @@ export function drawTerrain(g: Phaser.GameObjects.Graphics, s: State): void {
       const px = x * C;
       const py = y * C;
       if (t === Terrain.Blocked) {
-        g.fillStyle(0x3a3d46, 0.12);
-        g.fillRect(px, py, C, C);
-        g.lineStyle(1.2, 0x2b2e36, 0.75);
-        for (let k = -C; k < C; k += 5) {
-          const x0 = px + Math.max(0, k);
-          const y0 = py + Math.max(0, -k);
-          const len = Math.min(C - Math.max(0, k), C - Math.max(0, -k));
-          g.lineBetween(x0, y0 + len, x0 + len, y0);
-        }
-        g.lineStyle(1.6, 0x23262d, 0.9);
-        g.strokeRect(px + (r() - 0.5), py + (r() - 0.5), C, C);
+        // Физическая стена выкладывается отдельными картонными камнями из scenery-atlas.
+        continue;
       } else if (t === Terrain.Rough) {
         g.fillStyle(0x6f6a55, 0.5);
         for (let k = 0; k < 9; k++) g.fillCircle(px + r() * C, py + r() * C, 0.9);

@@ -9,9 +9,12 @@
     "node": ">=24"
   },
   "scripts": {
+    "play": "node scripts/play.mjs",
+    "stop": "node scripts/play.mjs --stop",
     "dev": "npm run dev -w @cardboard/client",
-    "test": "npm run test -w @cardboard/sim && npm run test -w @cardboard/client",
-    "typecheck": "npm run typecheck -w @cardboard/sim && npm run typecheck -w @cardboard/client",
+    "server": "npm run start -w @cardboard/server --",
+    "test": "npm run test -w @cardboard/sim && npm run test -w @cardboard/client && npm run test -w @cardboard/server",
+    "typecheck": "npm run typecheck -w @cardboard/sim && npm run typecheck -w @cardboard/client && npm run typecheck -w @cardboard/server",
     "bench": "npm run bench -w @cardboard/sim"
   }
 }

@@ -6,15 +6,17 @@
 export type Point = readonly [x: number, y: number];
 export type PlayerId = number;
 export type UnitId = number;
+/** Среда передвижения юнита: суша, воздух (над водой и стенами), вода (только морские пути). */
+export type UnitDomain = "land" | "air" | "naval";
 
 /** 1 единица длины = SCALE пунктов. Диаметр обычного юнита — 1 единица. */
 export const SCALE = 100;
 
 /** Рельеф хранится растром ячеек TERRAIN_CELL×TERRAIN_CELL пунктов; рисуется он как угодно, это формат данных. */
 export const TERRAIN_CELL = 200;
-export const Terrain = { Plain: 0, Road: 1, Rough: 2, Blocked: 3 } as const;
+export const Terrain = { Plain: 0, Road: 1, Rough: 2, Blocked: 3, Water: 4, Hill: 5, Lowland: 6, Crest: 7 } as const;
 /** Скорость движения по рельефу, проценты. 0 — непроходимо. */
-export const TERRAIN_SPEED: readonly number[] = [100, 200, 60, 0];
+export const TERRAIN_SPEED: readonly number[] = [100, 200, 60, 0, 0, 80, 70, 80];
 
 /** Не больше точек в маршруте приказа (защита от раздувания приказа). */
 export const MAX_PATH_POINTS = 16;
@@ -43,6 +45,8 @@ export interface Unit {
   vision: number;
   /** Радиус поражения вокруг точки выстрела (поверх радиуса тела цели). */
   aoe: number;
+  /** Среда передвижения (по умолчанию суша). */
+  domain?: UnitDomain;
 }
 
 export interface PlayerInfo {
