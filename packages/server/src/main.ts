@@ -7,6 +7,8 @@
 // --engine tactical включает маленький эталонный сценарий — запасной путь для проверки транспорта.
 
 import { RoomManager } from "./manager.ts";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawn } from "node:child_process";
 import { createRoomServer, DEFAULT_HOST, DEFAULT_PORT, isLocalOrigin } from "./server.ts";
 import { createStrategicEngine } from "./strategic-adapter.ts";
 import { createTacticalEngine } from "./tactical-adapter.ts";
@@ -15,6 +17,8 @@ import type { MatchEngine } from "./types.ts";
 type EngineKind = "strategy" | "tactical";
 
 interface CliOptions {
+  site: boolean;
+  open: boolean;
   port: number;
   host: string;
   allowExternal: boolean;
@@ -22,6 +26,8 @@ interface CliOptions {
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
+  let site = false;
+  let open = false;
   let port = DEFAULT_PORT;
   let host = DEFAULT_HOST;
   let allowExternal = false;
@@ -42,24 +48,33 @@ function parseArgs(argv: readonly string[]): CliOptions {
       const value = arg.includes("=") ? arg.slice("--engine=".length) : argv[++i];
       if (value !== "strategy" && value !== "tactical") throw new Error("--engine expects strategy or tactical");
       engine = value;
+    } else if (arg === "--site") {
+      site = true;
+    } else if (arg === "--open") {
+      open = true;
     } else if (arg === "--allow-external") {
       allowExternal = true;
     } else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node src/main.ts [--port 4281] [--host 127.0.0.1] [--engine strategy|tactical] [--allow-external]");
+      console.log(
+        "Usage: node src/main.ts [--port 4281] [--host 127.0.0.1] [--engine strategy|tactical] [--allow-external] [--site] [--open]",
+      );
       process.exit(0);
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
-  return { port, host, allowExternal, engine };
+  return { port, host, allowExternal, engine, site, open };
 }
 
 function isLoopback(host: string): boolean {
   return host === "127.0.0.1" || host === "::1" || host === "localhost";
 }
 
-async function main(): Promise<void> {
-  const options = parseArgs(process.argv.slice(2));
+export async function launchServer(
+  argv: readonly string[],
+  siteFolder = fileURLToPath(new URL("../../../.play/front/", import.meta.url)),
+): Promise<void> {
+  const options = parseArgs(argv);
   if (!isLoopback(options.host) && !options.allowExternal) {
     console.error(
       `Refusing to bind ${options.host}: this server is for localhost playtests and has no accounts, TLS or abuse limits.\n` +
@@ -72,12 +87,27 @@ async function main(): Promise<void> {
     options.engine === "tactical" ? createTacticalEngine() : createStrategicEngine();
   const manager = new RoomManager({ engine, now: Date.now });
   const app = createRoomServer({
+    site: options.site ? siteFolder : undefined,
     manager,
-    allowOrigin: options.allowExternal ? () => true : isLocalOrigin,
-    log: (line) => console.log(line),
+    allowOrigin: options.allowExternal && !options.site ? () => true : isLocalOrigin,
+    log: (line) => {
+      if (!line.startsWith("GET /api/front/")) console.log(line);
+    },
   });
 
   const bound = await app.listen(options.port, options.host);
+  if (options.site) {
+    const url = (bound.host === "0.0.0.0" ? `http://127.0.0.1:${bound.port}` : bound.url) + "/?mode=front&site=1";
+    console.log("Общий фронт: " + url);
+    if (options.open && process.platform === "win32") {
+      const browser = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url], {
+        windowsHide: true,
+        stdio: "ignore",
+      });
+      browser.on("error", () => console.warn("Откройте ссылку вручную."));
+      browser.unref();
+    }
+  }
   console.log(`CardboardRTS room server: ${bound.url}`);
   console.log(
     options.engine === "tactical"
@@ -96,7 +126,8 @@ async function main(): Promise<void> {
   process.on("SIGTERM", shutdown);
 }
 
-void main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
-});
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url))
+  void launchServer(process.argv.slice(2)).catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });

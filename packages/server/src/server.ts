@@ -2,10 +2,14 @@
 // стандартные ошибки. Правила игры здесь не живут — только транспорт.
 
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { RoomError, badRequest, methodNotAllowed, notFound, tooLarge, unauthorized } from "./errors.ts";
 import type { RoomManager } from "./manager.ts";
 import { normalizeCode } from "./manager.ts";
+import { Fronts } from "./fronts.ts";
+import { readFile } from "node:fs/promises";
+import { join, extname } from "node:path";
 
 export const DEFAULT_PORT = 4281;
 export const DEFAULT_HOST = "127.0.0.1";
@@ -13,6 +17,7 @@ export const DEFAULT_MAX_BODY_BYTES = 128 * 1024;
 const SWEEP_INTERVAL_MS = 250;
 
 export interface RoomServerOptions<S, V, P> {
+  site?: string;
   manager: RoomManager<S, V, P>;
   maxBodyBytes?: number;
   /** Кому отдавать CORS-заголовки. По умолчанию только localhost/127.0.0.1/::1. */
@@ -41,6 +46,7 @@ interface RoomRoute {
 
 export function createRoomServer<S, V, P>(opts: RoomServerOptions<S, V, P>): RoomServer<S, V, P> {
   const manager = opts.manager;
+  const fronts = new Fronts(() => manager.nowMs());
   const maxBodyBytes = opts.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const allowOrigin = opts.allowOrigin ?? isLocalOrigin;
   const log = opts.log;
@@ -69,10 +75,58 @@ export function createRoomServer<S, V, P>(opts: RoomServerOptions<S, V, P>): Roo
 
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = url.pathname;
+    if (opts.site && req.method === "GET" && path === "/" && !url.search) {
+      res.writeHead(302, { location: "/?mode=front&site=1" });
+      res.end();
+      return;
+    }
+    if (path === "/api/front") {
+      requireMethod(req, ["GET", "POST"]);
+      if (req.method === "GET") sendJson(res, 200, fronts.listing());
+      else sendJson(res, 201, fronts.create(await readJson(req, 8192)));
+      return;
+    }
+    const live = /^\/api\/front\/([A-Za-z0-9]{6})\/(join|command|control|start|state|leave)$/.exec(path);
+    if (live) {
+      const action = live[2];
+      requireMethod(req, action === "state" ? ["GET"] : ["POST"]);
+      const token = action === "join" ? "" : bearer(req);
+      const payload = fronts.request(live[1], action, token, action === "state" ? {} : await readJson(req, 8192));
+      const gzip = action === "state" && req.headers["accept-encoding"]?.split(",").some((v) => v.trim() === "gzip");
+      sendJson(res, 200, payload, gzip);
+      return;
+    }
+    if (
+      opts.site &&
+      req.method === "GET" &&
+      (path === "/" || path === "/index.html" || /^\/assets\/[\w.-]+\.(js|css|webp|png|svg|woff2)$/.test(path))
+    ) {
+      const file = path === "/" ? "/index.html" : path;
+      const mime: Record<string, string> = {
+        ".html": "text/html",
+        ".css": "text/css",
+        ".js": "text/javascript",
+        ".webp": "image/webp",
+        ".png": "image/png",
+        ".svg": "image/svg+xml",
+        ".woff2": "font/woff2",
+      };
+      const bytes = await readFile(join(opts.site, file)).catch(() => {
+        throw notFound("Нет файла сборки");
+      });
+      res.writeHead(200, { "content-type": mime[extname(file)], "cache-control": "no-cache" });
+      res.end(bytes);
+      return;
+    }
 
     if (path === "/api/health") {
       requireMethod(req, ["GET"]);
-      sendJson(res, 200, { ok: true, rooms: manager.roomCount, now: manager.nowMs() });
+      sendJson(res, 200, {
+        ok: true,
+        rooms: manager.roomCount,
+        now: manager.nowMs(),
+        ...(opts.site ? { site: "cardboard-front" } : {}),
+      });
       return;
     }
 
@@ -148,6 +202,7 @@ export function createRoomServer<S, V, P>(opts: RoomServerOptions<S, V, P>): Roo
           timer = setInterval(() => {
             try {
               manager.sweep();
+              fronts.sweep();
             } catch (err) {
               // Ошибка движка не должна убивать процесс: ход останется открытым, клиент увидит 500.
               if (log) log(`sweep failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
@@ -160,6 +215,7 @@ export function createRoomServer<S, V, P>(opts: RoomServerOptions<S, V, P>): Roo
       });
     },
     sweep(now?: number) {
+      fronts.sweep(now);
       return manager.sweep(now);
     },
     async close() {
@@ -238,9 +294,12 @@ function readJson(req: IncomingMessage, limit: number): Promise<Record<string, u
   });
 }
 
-function sendJson(res: ServerResponse, status: number, payload: unknown): void {
-  const body = JSON.stringify(payload);
+function sendJson(res: ServerResponse, status: number, payload: unknown, gzip = false): void {
+  const json = JSON.stringify(payload);
+  const compressed = gzip && json.length > 2048;
+  const body = compressed ? gzipSync(json, { level: 1 }) : json;
   res.writeHead(status, {
+    ...(compressed ? { "content-encoding": "gzip" } : {}),
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(body),
     "cache-control": "no-store",

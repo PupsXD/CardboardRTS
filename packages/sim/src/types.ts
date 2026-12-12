@@ -119,6 +119,8 @@ export type Ev =
 export type AttackTiming = "start" | "zone" | "end";
 
 export interface ResolveOptions {
+  /** Optional bilateral ceasefires, including incidental area damage. */
+  protectedPair?: (attacker: Unit, target: Unit) => boolean;
   attackTiming?: AttackTiming;
   /**
    * Уступчивость стоящих тел при толчке движущегося, 0..4. 0 — стоящий неподвижен («стена»); 4 — смещается наравне с

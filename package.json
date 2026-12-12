@@ -10,6 +10,10 @@
   },
   "scripts": {
     "play": "node scripts/play.mjs",
+    "front": "node scripts/play-front.mjs",
+    "front:lan": "node scripts/front-lan.mjs",
+    "pack:front": "node scripts/package-front.mjs",
+    "bench:front": "node scripts/bench-front.mjs",
     "stop": "node scripts/play.mjs --stop",
     "dev": "npm run dev -w @cardboard/client",
     "server": "npm run start -w @cardboard/server --",

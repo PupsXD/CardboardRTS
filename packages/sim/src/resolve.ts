@@ -181,7 +181,7 @@ export function resolveTurn(state: State, allOrders: PlayerOrders[], opts: Resol
       for (let ox = -1; ox <= 1; ox++) {
         for (let oy = -1; oy <= 1; oy++) {
           for (const t of grid.get(bodyKey(cx + ox, cy + oy)) ?? []) {
-            if (t.owner === a.owner) continue;
+            if (t.owner === a.owner || opts.protectedPair?.(a,t)) continue;
             const reach = t.radius + a.aoe;
             if (dist2(t.x, t.y, s.at[0], s.at[1]) <= reach * reach) targets.push(t);
           }

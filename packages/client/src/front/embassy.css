@@ -1,0 +1,333 @@
+#embassy {
+  position: fixed;
+  left: 12px;
+  top: 66px;
+  bottom: 12px;
+  z-index: 6;
+  width: min(440px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 0;
+  color: #f9edcf;
+  background: linear-gradient(145deg, #233e4c, #10212c);
+  border: 1px solid #d5b379;
+  box-shadow:
+    0 12px 40px #10243177,
+    inset 0 0 0 4px #192c38,
+    inset 0 0 0 5px #dbc58538;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#embassy[hidden],
+#retake[hidden],
+#deck [hidden] {
+  display: none !important;
+}
+#embassy header,
+#embassy nav,
+#embassy .country,
+#embassy article div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#embassy header {
+  justify-content: space-between;
+}
+#embassy h2 {
+  margin: 0;
+  color: #ffdfa3;
+  font-size: 27px;
+}
+#embassy nav {
+  margin: 15px 0 10px;
+  border-bottom: 1px solid #f4dfb54d;
+}
+#embassy nav button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  flex: 1;
+  background: none;
+  border-radius: 0;
+  padding: 8px 0;
+}
+#embassy nav button.on {
+  color: #ffce76;
+  border-color: #ffce76;
+}
+#embassy .dispatches {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 12px 1px;
+  scrollbar-color: #d6b07765 transparent;
+  scrollbar-width: thin;
+}
+#embassy .country select {
+  flex: 1;
+}
+#embassy .country i {
+  width: 16px;
+  height: 20px;
+  border: 1px solid #fff9;
+  border-radius: 2px 2px 9px 9px;
+}
+#embassy p {
+  margin: 6px 0 12px;
+  color: #d9dbcc;
+}
+#embassy article {
+  margin: 0 0 10px;
+  padding: 13px;
+  border: 1px solid #ead4a74a;
+  border-radius: 4px;
+  background: #ffffff09;
+}
+#embassy article div {
+  flex-wrap: wrap;
+  margin: 6px 0 0;
+}
+#embassy article .phrases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#embassy article .phrases button {
+  font-size: 13px;
+  text-align: left;
+}
+#embassy article strong {
+  display: block;
+  color: #ffda90;
+  margin-bottom: 6px;
+}
+#embassy article select {
+  margin: 5px 0 3px;
+  width: 100%;
+}
+#embassy button,
+#embassy select {
+  font-size: 14px;
+  padding: 7px 10px;
+}
+#embassy select,
+#deck select option {
+  background: #142936;
+  color: #fff4d8;
+}
+#embassy button.brass {
+  font-size: 14px;
+  color: #362511;
+}
+#embassy time {
+  float: right;
+  color: #ffd17d;
+  font-weight: 600;
+}
+#retake {
+  position: fixed;
+  z-index: 7;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffd47d;
+  color: #211e18;
+  box-shadow: 0 3px 8px #2c201855;
+}
+#retake:hover {
+  background: #ffe5a7;
+}
+#bar #diplomacy {
+  color: var(--gold);
+  border-color: #f5d49066;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#diplomacy b {
+  display: inline-block;
+  min-width: 19px;
+  border-radius: 10px;
+  background: #d15d3b;
+  color: white;
+  padding: 2px;
+  font-size: 12px;
+}
+#bar #mission {
+  margin-left: 0;
+  max-width: 28vw;
+}
+#deck #tempo {
+  flex: 0 0 30%;
+  min-width: 80px;
+}
+#deck #count {
+  flex: 0 0 32%;
+  min-width: 86px;
+}
+#deck #format {
+  flex: 1;
+}
+#deck #create {
+  flex: 1;
+}
+#deck #createBox .row {
+  margin-bottom: 0;
+}
+#signal {
+  z-index: 9;
+}
+#bar #banner {
+  max-width: 23vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 980px) {
+  #diplomacy span {
+    display: none;
+  }
+  #bar {
+    gap: 9px;
+  }
+  #bar #mission {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px), (max-height: 540px) {
+  #embassy {
+    left: 5px;
+    bottom: 5px;
+    top: 48px;
+    width: min(410px, calc(100vw - 10px));
+    padding: 10px 12px 0;
+  }
+  #embassy h2 {
+    font-size: 21px;
+  }
+  #embassy nav {
+    margin-top: 5px;
+  }
+  #embassy button,
+  #embassy select {
+    font-size: 13px;
+    padding: 6px 7px;
+  }
+  #embassy article {
+    padding: 9px;
+  }
+  #retake {
+    max-width: 85vw;
+    width: max-content;
+    font-size: 14px;
+  }
+  #bar #diplomacy {
+    padding: 5px 6px;
+  }
+  #bar {
+    gap: 6px;
+  }
+  #bar #mission {
+    max-width: 19vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #deck #tempo,
+  #deck #count {
+    padding: 8px 4px;
+  }
+}
+@media (max-width: 365px) {
+  #bar #timer {
+    font-size: 14px;
+  }
+  #wallet {
+    gap: 4px;
+  }
+  #bar {
+    gap: 4px;
+  }
+  #bar #wallet span {
+    gap: 3px;
+  }
+  #deck #create {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+@media (max-height: 775px) {
+  #deck article {
+    padding: 22px 26px;
+  }
+  #deck .lead {
+    margin: 5px 0 10px;
+  }
+  #deck h1 {
+    margin-top: 6px;
+  }
+  #deck hr {
+    margin: 9px 0;
+  }
+}
+
+#modal .choices {
+  position: sticky;
+  bottom: -20px;
+  background: #192d3a;
+  padding: 12px 0 18px;
+  border-top: 1px solid #d5ab7270;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#modal .choices #again {
+  margin: 0;
+}
+#embassy .country select {
+  min-width: 0;
+}
+#embassy:not([hidden]) ~ :is(#signal, #retake) {
+  left: calc(50% + 225px);
+  max-width: calc(100vw - 490px);
+  width: max-content;
+}
+#embassy:not([hidden]) ~ #signal {
+  top: auto;
+  bottom: 15px;
+}
+@media (max-width: 900px) {
+  #embassy:not([hidden]) ~ :is(#signal, #retake) {
+    left: 50%;
+    max-width: 96vw;
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  #embassy:not([hidden]) ~ #signal {
+    bottom: 6px;
+  }
+  #embassy:not([hidden]) ~ #retake {
+    top: 5px;
+  }
+  #embassy:has(~ #signal:not([hidden])) {
+    bottom: 62px;
+  }
+}
+
+#economy button.find {
+  margin-top: 5px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  background: #ffedb5;
+}
+#retake:not([hidden]) ~ #signal {
+  top: calc(17% + 56px);
+}
+#embassy:not([hidden]) ~ #signal {
+  top: auto;
+}
+@media (max-width: 720px) {
+  #retake:not([hidden]) ~ #signal {
+    top: auto;
+    bottom: 15px;
+  }
+}

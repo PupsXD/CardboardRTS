@@ -33,6 +33,7 @@ export function showStartScreen(h: MenuHandlers, notice?: string): void {
   menu.innerHTML = `
     <div class="hud-island menu-card" role="dialog" aria-labelledby="menuTitle">
       <h1 id="menuTitle">Картонные армии</h1>
+      <a class="paper-button primary" style="display:block;text-decoration:none;text-align:center" href="?mode=front${new URLSearchParams(location.search).has("site") ? "&site=1" : ""}">Общий фронт · до 36 командиров</a>
       <p class="menu-lead">Пошаговая стратегия с тайными приказами на непрерывном поле: наладьте добычу стройматериалов
       и топлива, прокладывайте дороги к месторождениям, запускайте рейсы сборщиков, развивайте базу
       (Завод, Аэродром, Верфь, Лаборатория) и ведите пехоту, бронетехнику, авиацию и флот к победе.</p>
@@ -106,7 +107,7 @@ export function showStartScreen(h: MenuHandlers, notice?: string): void {
         <legend>Сетевая комната на своём компьютере</legend>
         <div class="net-grid">
           <label class="setting-row" for="netServer"><span>Сервер</span>
-            <input id="netServer" type="text" value="${DEFAULT_SERVER}" spellcheck="false" /></label>
+            <input id="netServer" type="text" value="${new URLSearchParams(location.search).has("site") ? location.origin : DEFAULT_SERVER}" spellcheck="false" /></label>
           <label class="setting-row" for="netPlayers"><span>Мест</span>
             <select id="netPlayers"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label>
           <label class="setting-row" for="netSeconds"><span>Секунд на ход</span>
